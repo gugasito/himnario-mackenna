@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "android/app/src/main/assets/public/animaciones.html"
+        ],
+        "createdAt": "2026-12-08T01:22:55.230Z",
+        "reason": "Coordinator review: exact generated copy of public/animaciones.html, an existing motion comparison demo outside app navigation; retain the fixture typography."
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "android/app/src/main/assets/public/animaciones.html"
+        ],
+        "createdAt": "2026-12-08T01:23:01.863Z",
+        "reason": "Coordinator review: existing comparison demo with a review label; generated copy matches public/animaciones.html and is outside app navigation."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "android/app/src/main/assets/public/animaciones.html"
+        ],
+        "createdAt": "2026-12-08T01:23:01.936Z",
+        "reason": "Coordinator review: motion comparison demo deliberately mirrors the wine and paper palette documented in docs/diseno.md; preserve intentional existing visual identity."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "android/app/src/main/assets/public/index.html"
+        ],
+        "createdAt": "2026-12-08T01:26:57.831Z",
+        "reason": "Coordinator review: generated app entry uses the deliberate wine and paper palette documented in docs/diseno.md; preserve existing visual identity."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "android/app/src/main/assets/public/pantallas.html"
+        ],
+        "createdAt": "2026-12-08T01:26:57.904Z",
+        "reason": "Coordinator review: existing screen preview intentionally mirrors the application wine and paper palette documented in docs/diseno.md."
+      }
+    ]
+  }
+}

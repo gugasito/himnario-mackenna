@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -22,6 +23,7 @@ export class PreferencesService {
   readonly value = signal<UserPreferences>(DEFAULTS);
   readonly persistenceWarning = signal(false);
   private readonly systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  private appliedDarkTheme?: boolean;
   private readonly onSystemThemeChange = (): void => { if (this.value().theme === 'system') this.applyTheme(); };
 
   constructor() { this.systemTheme.addEventListener('change', this.onSystemThemeChange); }
@@ -66,5 +68,8 @@ export class PreferencesService {
     const dark = choice === 'dark' || (choice === 'system' && this.systemTheme.matches);
     document.documentElement.classList.toggle('theme-dark', dark);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    if (this.appliedDarkTheme === dark) return;
+    this.appliedDarkTheme = dark;
+    void SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
   }
 }

@@ -24,3 +24,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local review tools and browser evidence
+.harness2/
+artifacts/
+playwright-report/
+test-results/

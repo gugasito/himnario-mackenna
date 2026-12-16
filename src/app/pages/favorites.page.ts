@@ -9,9 +9,9 @@ import { HymnCardComponent } from '../shared/hymn-card.component';
 
 @Component({ selector: 'app-favorites-page', standalone: true, imports: [RouterLink, IonIcon, HymnCardComponent], template: `
   <section class="favorites-page page-wrap">
-    <div class="page-heading"><span class="eyebrow">TU COLECCIÓN</span><h1>Favoritos</h1><p>Los himnos que quieres tener cerca.</p></div>
+    <div class="page-heading"><h1>Favoritos</h1></div>
     @if (favorites().length) { <p class="result-count">{{ favorites().length }} {{ favorites().length === 1 ? 'guardado' : 'guardados' }}</p><div class="hymn-list">@for (hymn of favorites(); track hymn.id) { <app-hymn-card [hymn]="hymn" /> }</div> }
-    @else { <div class="empty-state"><span class="empty-mark"><ion-icon name="heart-outline"></ion-icon></span><h2>Aún no tienes favoritos</h2><p>Guarda los himnos que quieras volver a encontrar. Toca el corazón mientras lees.</p><a routerLink="/himnos" class="button button-soft"><ion-icon name="book-outline"></ion-icon> Explorar himnos</a></div> }
+    @else { <div class="empty-state"><span class="empty-mark"><ion-icon name="heart-outline"></ion-icon></span><h2>Aún no tienes favoritos</h2><a routerLink="/himnos" class="button button-soft"><ion-icon name="book-outline"></ion-icon> Explorar himnos</a></div> }
   </section>
 ` })
 export class FavoritesPageComponent {

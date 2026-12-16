@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { Hymn, HymnalCatalog } from './hymn.model';
-import { filterHymns } from './hymnal.service';
+import { filterHymns, prepareHymnSearch } from './hymnal.service';
 
 const hymns: Hymn[] = [
   { id: '10-a', number: '10-A', title: '¡Dios es fiel!', verses: [{ kind: 'verse', lines: ['Cantaré su amor'] }], sourcePage: 20 },
@@ -28,5 +28,17 @@ describe('filterHymns', () => {
     expect(filterHymns(actualCatalog.hymns, '10a').map((hymn) => hymn.id)).toEqual(['10-a']);
     expect(filterHymns(actualCatalog.hymns, '104a').map((hymn) => hymn.id)).toEqual(['104-a-y-b']);
     expect(filterHymns(actualCatalog.hymns, '288').some((hymn) => hymn.number.includes('289'))).toBe(true);
+  });
+
+  it('reuses prepared text for repeated queries and indexes a replacement catalog separately', () => {
+    const firstCatalog = [...hymns];
+    prepareHymnSearch(firstCatalog);
+    expect(filterHymns(firstCatalog, 'AMOR').map((hymn) => hymn.id)).toEqual(['10-a']);
+    expect(filterHymns(firstCatalog, 'dios').map((hymn) => hymn.id)).toEqual(['10-a', '10-b']);
+
+    const replacement = [{ ...hymns[0], id: 'new', number: '11', title: 'Nueva letra', verses: [] }];
+    prepareHymnSearch(replacement);
+    expect(filterHymns(replacement, 'nueva')).toEqual(replacement);
+    expect(filterHymns(replacement, 'dios')).toEqual([]);
   });
 });

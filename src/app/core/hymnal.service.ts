@@ -5,6 +5,15 @@ import type { Hymn, HymnalCatalog } from './hymn.model';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
 
+interface SearchEntry {
+  hymn: Hymn;
+  number: string;
+  numberParts: string[];
+  text: string;
+}
+
+const searchIndexes = new WeakMap<readonly Hymn[], readonly SearchEntry[]>();
+
 @Injectable({ providedIn: 'root' })
 export class HymnalService {
   readonly hymns = signal<readonly Hymn[]>([]);
@@ -20,7 +29,9 @@ export class HymnalService {
     try {
       const catalog = await firstValueFrom(this.http.get<HymnalCatalog>('/data/hymns.json'));
       if (catalog.version !== 1 || !Array.isArray(catalog.hymns)) throw new Error('El catálogo no tiene el formato esperado.');
-      this.hymns.set([...catalog.hymns].sort(compareHymnNumbers));
+      const hymns = [...catalog.hymns].sort(compareHymnNumbers);
+      prepareHymnSearch(hymns);
+      this.hymns.set(hymns);
       this.sourceUrl.set(catalog.source.url);
       this.status.set('ready');
     } catch {
@@ -36,24 +47,26 @@ export function normalizeSearch(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').trim();
 }
 
+export function prepareHymnSearch(hymns: readonly Hymn[]): void {
+  searchIndexes.set(hymns, hymns.map((hymn) => ({
+    hymn,
+    number: normalizeSearch(hymn.number).replace(/[\s.-]/g, ''),
+    numberParts: hymn.number.match(/\d+/g) ?? [],
+    text: normalizeSearch(`${hymn.title} ${hymn.verses.flatMap((verse) => verse.lines).join(' ')}`)
+  })));
+}
+
 export function filterHymns(hymns: readonly Hymn[], query: string): Hymn[] {
   const term = normalizeSearch(query);
   if (!term) return [...hymns];
+  const index = searchIndexes.get(hymns) ?? (prepareHymnSearch(hymns), searchIndexes.get(hymns)!);
   const compact = term.replace(/[\s.-]/g, '');
   const numberQuery = /^(\d+)([a-z])?$/.exec(compact);
   if (numberQuery) {
     const [, digits, variant] = numberQuery;
-    return hymns.filter((hymn) => {
-      const number = normalizeSearch(hymn.number).replace(/[\s.-]/g, '');
-      if (variant) return number.startsWith(`${digits}${variant}`);
-      return (hymn.number.match(/\d+/g) ?? []).some((part) => part === digits);
-    });
+    return index.filter(({ number, numberParts }) => variant ? number.startsWith(`${digits}${variant}`) : numberParts.includes(digits)).map(({ hymn }) => hymn);
   }
-  const results = hymns.filter((hymn) => {
-    const text = normalizeSearch(`${hymn.title} ${hymn.verses.flatMap((verse) => verse.lines).join(' ')}`);
-    return text.includes(term);
-  });
-  return results;
+  return index.filter(({ text }) => text.includes(term)).map(({ hymn }) => hymn);
 }
 
 export function compareHymnNumbers(a: Hymn, b: Hymn): number {

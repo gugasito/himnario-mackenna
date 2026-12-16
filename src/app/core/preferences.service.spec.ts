@@ -4,13 +4,18 @@ const preferencesMock = vi.hoisted(() => ({
   get: vi.fn(),
   set: vi.fn()
 }));
+const systemBarsMock = vi.hoisted(() => ({ setStyle: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@capacitor/preferences', () => ({ Preferences: preferencesMock }));
+vi.mock('@capacitor/core', () => ({ SystemBars: systemBarsMock, SystemBarsStyle: { Dark: 'DARK', Light: 'LIGHT' } }));
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { PreferencesService } from './preferences.service';
 
 describe('PreferencesService', () => {
   let stored: string | null;
   beforeEach(() => {
+    vi.restoreAllMocks();
     stored = null;
+    systemBarsMock.setStyle.mockClear();
     preferencesMock.get.mockImplementation(async () => ({ key: 'himnario.preferences.v1', value: stored }));
     preferencesMock.set.mockImplementation(async ({ value }) => { stored = value; });
   });
@@ -36,6 +41,16 @@ describe('PreferencesService', () => {
     await service.patch({ fontSize: 26 });
     expect(service.value().fontSize).toBe(26);
     expect(service.persistenceWarning()).toBe(true);
+  });
+
+  it('sets native system bar icon contrast when the app theme changes', async () => {
+    const service = new PreferencesService();
+    await service.load();
+    await service.patch({ theme: 'dark' });
+    await service.patch({ theme: 'light' });
+
+    expect(SystemBars.setStyle).toHaveBeenLastCalledWith({ style: SystemBarsStyle.Light });
+    expect(SystemBars.setStyle).toHaveBeenCalledWith({ style: SystemBarsStyle.Dark });
   });
 
   it('migrates stored preferences without a reading font to the system font', async () => {

@@ -1,8 +1,12 @@
-# Versiones de prueba para Android e iOS
+# Release 1.0.0 para Android e iOS Simulator
 
-El workflow **Native release builds** se ejecuta al **publicar** una release con una etiqueta SemVer estricta, como `v0.1.0` o `v0.1.0-rc.1`. Las prereleases también se procesan al publicarlas; un borrador no inicia el flujo. Crear o subir solo una etiqueta no publica una release. La [release de prueba v0.1.0-rc.1](https://github.com/gugasito/himnario-mackenna/releases/tag/v0.1.0-rc.1) tiene los resultados del primer run completo: validación y builds pasaron en [GitHub Actions run 39193984202](https://github.com/gugasito/himnario-mackenna/actions/runs/39193984202), que luego adjuntó los assets.
+La versión **1.0.0** entrega cinco artefactos para instalación o prueba: `himnario-mackenna-android.apk` y `.aab` firmados para Android; `himnario-mackenna-ios-simulator.zip`, que contiene una app `.app` ARM64 sin firma para iOS Simulator; `SHA256SUMS` y `BUILD-INFO.txt`. No se publica en Google Play ni en otras tiendas. La entrega de iOS es solo para simulador de Mac: no se genera una IPA ni un paquete instalable en iPhone.
 
-El flujo manual `workflow_dispatch` acepta una etiqueta de versión SemVer y ejecuta los builds del commit de la rama seleccionada en **Run workflow**; no necesita que exista esa etiqueta en Git. Deja los resultados como artefactos de Actions y no crea ni publica una release. En GitHub, abre **Actions**, selecciona **Native release builds**, pulsa **Run workflow**, elige la rama, introduce una versión como `v0.1.0-rc.1` y ejecuta. Esta opción permite revisar una compilación antes de publicar una versión.
+El workflow **Native release builds** se ejecuta al **publicar** una release con una etiqueta SemVer estricta, como `v1.0.0`. Las prereleases también se procesan al publicarlas; un borrador no inicia el flujo. Crear o subir solo una etiqueta no publica una release.
+
+La release histórica de prueba [v0.1.0-rc.1](https://github.com/gugasito/himnario-mackenna/releases/tag/v0.1.0-rc.1) completó sus builds en [GitHub Actions run 39193984202](https://github.com/gugasito/himnario-mackenna/actions/runs/39193984202); se verificaron checksums y el catálogo de 385 himnos en los paquetes publicados.
+
+El flujo manual `workflow_dispatch` acepta una etiqueta de versión SemVer y ejecuta los builds del commit de la rama seleccionada en **Run workflow**; no necesita que exista esa etiqueta en Git. Deja los resultados como artefactos de Actions y no crea ni publica una release. En GitHub, abre **Actions**, selecciona **Native release builds**, pulsa **Run workflow**, elige la rama, introduce una versión como `v1.0.0` y ejecuta. Esta opción permite revisar una compilación antes de publicar una versión.
 
 Cuando ambos builds terminen correctamente, la release recibirá estos archivos:
 

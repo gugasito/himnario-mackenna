@@ -6,7 +6,7 @@ import { SearchBoxComponent } from '../shared/search-box.component';
 
 @Component({ selector: 'app-catalog-page', standalone: true, imports: [HymnCardComponent, SearchBoxComponent], template: `
   <section class="catalog-page page-wrap">
-    <div class="page-heading"><span class="eyebrow">EL CATÁLOGO</span><h1>Himnos</h1><p>Palabras para recordar, compartir y cantar.</p></div>
+    <div class="page-heading"><h1>Himnos</h1></div>
     <app-search-box [value]="query()" (valueChange)="query.set($event)" />
     <p class="result-count" aria-live="polite">{{ results().length }} {{ results().length === 1 ? 'himno' : 'himnos' }}{{ query() ? (results().length === 1 ? ' encontrado' : ' encontrados') : '' }}</p>
     @if (results().length) { <div class="hymn-list">@for (hymn of results(); track hymn.id) { <app-hymn-card [hymn]="hymn" /> }</div> }
